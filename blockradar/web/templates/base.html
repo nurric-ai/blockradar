@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}Overview{% endblock %} · {{ app_name }}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+{% if section %}
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>{{ app_name }}</a>
+      <nav aria-label="Main navigation">
+        {% for key, label, path in [('overview','Overview','/'),('leads','Leads','/leads'),('communities','Communities','/communities'),('analytics','Analytics','/analytics'),('settings','Settings','/settings')] %}
+          <a href="{{ path }}" {% if section == key %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <form method="post" action="/logout" class="signout">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="quiet">Sign out</button>
+      </form>
+    </div>
+  </header>
+{% endif %}
+<main class="{% if not section %}login-shell{% else %}shell{% endif %}">
+  {% if section %}
+    <div class="mode {% if mock %}mock{% endif %}"><span></span>{% if mock %}Mock mode · Synthetic replay{% else %}Live mode{% endif %}</div>
+  {% endif %}
+  {% if notice %}<div class="notice" role="status">{{ notice }}</div>{% endif %}
+  {% block main %}{% endblock %}
+</main>
+</body>
+</html>

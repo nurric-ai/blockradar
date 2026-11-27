@@ -1,0 +1,30 @@
+services:
+  blockradar:
+    build: .
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: "7860"
+      DATABASE_PATH: /app/data/blockradar.db
+    ports:
+      - "${DASHBOARD_BIND:-127.0.0.1}:${DASHBOARD_PORT:-7860}:7860"
+    volumes:
+      - radar-data:/app/data
+    tmpfs:
+      - /tmp
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+volumes:
+  radar-data:

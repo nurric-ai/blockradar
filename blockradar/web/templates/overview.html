@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block main %}
+<header class="page-head"><div><h1>Monitoring overview</h1><p>{{ state.state }}</p></div><a class="button" href="/leads">View leads <span aria-hidden="true">↗</span></a></header>
+{% if not mock and state.reddit_blocker %}<div class="notice error">{{ state.reddit_blocker }}</div>{% endif %}
+{% if state.search_blocker %}<div class="notice error">{{ state.search_blocker }}</div>{% endif %}
+{% if state.deletion_sync and state.deletion_sync.error %}<div class="notice error">Reddit deletion sync reported {{ state.deletion_sync.error | replace('_',' ') }}.</div>{% endif %}
+{% if state.classifier_fallback %}<div class="notice">Local classifier unavailable. Deterministic rules are active.</div>{% endif %}
+<div class="kpis">
+  <div class="panel kpi"><span>Posts scanned today</span><strong>{{ metrics.today.scanned }}</strong><small>{{ metrics.last_hour.scanned }} in the last hour</small></div>
+  <div class="panel kpi"><span>Qualified leads today</span><strong>{{ metrics.today.qualified }}</strong><small>{{ metrics.last_hour.qualified }} in the last hour</small></div>
+  <div class="panel kpi"><span>Hot commissions today</span><strong class="hot">{{ metrics.today.hot }}</strong><small>Newly discovered</small></div>
+  <div class="panel kpi"><span>Average discovery delay</span><strong>{% if metrics.average_latency is not none %}{{ metrics.average_latency | round | int }}<small>s</small>{% else %}—{% endif %}</strong><small>Retained qualified leads</small></div>
+</div>
+<div class="split">
+  <section class="panel box">
+    <h2>Provider health</h2>
+    {% for name, provider in state.providers.items() %}
+      <div class="line"><div><b>{{ name | title }}</b><small>{{ provider.last_success | date }}{% if name == 'search' %} · Indexed, with publication delays{% endif %}</small></div><span class="pill {% if provider.state == 'active' %}good{% else %}warn{% endif %}">{{ provider.state | replace('_',' ') }}</span></div>
+      <div class="line subdued"><span>{{ provider.errors }} provider errors{% if provider.last_error %} · {{ provider.last_error | replace('_',' ') }}{% endif %}</span><span>{% if provider.request_budget_utilization is not none %}{{ provider.request_budget_utilization }}% request budget{% endif %}</span></div>
+    {% else %}<p class="empty">No provider is active.</p>{% endfor %}
+    <div class="line"><span>Last completed scan</span><span>{{ state.last_scan | date }}</span></div>
+    <div class="line"><span>Process uptime</span><span>{{ state.uptime_seconds // 3600 }}h {{ (state.uptime_seconds // 60) % 60 }}m · {{ state.rss_mib }} MiB</span></div>
+  </section>
+  <section class="panel box">
+    <h2>Discord outbox</h2>
+    <div class="line"><span>Delivery</span><span class="pill {% if state.discord_allowed_for_source %}good{% else %}warn{% endif %}">{% if state.discord_allowed_for_source %}Enabled{% elif state.discord_enabled %}Source gated{% else %}Disabled{% endif %}</span></div>
+    {% for label, count in state.outbox | dictsort %}<div class="line"><span>{{ label | replace('_',' ') | capitalize }}</span><b>{{ count }}</b></div>
+    {% else %}<p class="empty">No delivery events yet.</p>{% endfor %}
+  </section>
+</div>
+<section class="panel box">
+  <div class="section-head"><h2>Discovery trend</h2><a href="/analytics">Analytics</a></div>
+  {% set week = metrics.daily[-7:] %}
+  {% if week %}<div class="table-wrap"><table><thead><tr><th>UTC date</th><th>Posts scanned</th><th>Qualified leads</th></tr></thead><tbody>
+    {% for row in week | reverse %}<tr><td>{{ row.day }}</td><td>{{ row.posts }}</td><td>{{ row.leads }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="empty">Trend data will appear after the first scan.</p>{% endif %}
+</section>
+{% endblock %}

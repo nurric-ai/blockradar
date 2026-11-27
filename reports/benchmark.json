@@ -1,0 +1,144 @@
+{
+  "platform": "Windows",
+  "python": "3.12.13",
+  "classification": {
+    "examples": 260,
+    "alerts": {
+      "precision": 1.0,
+      "recall": 0.947,
+      "f1": 0.973,
+      "support": 38,
+      "false_positive_rate": 0.0
+    },
+    "categories": {
+      "BUILD_TEAM_RECRUITMENT": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "DOWNLOAD_REQUEST": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "EXISTING_COMMISSION_FULFILLED": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "EXPLICIT_PAID_COMMISSION": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "GENERAL_DISCUSSION": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "IRRELEVANT": {
+        "precision": 0.769,
+        "recall": 1.0,
+        "f1": 0.87,
+        "support": 20
+      },
+      "LIKELY_PAID_COMMISSION": {
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1": 0.947,
+        "support": 20
+      },
+      "PORTFOLIO_SHOWCASE": {
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1": 0.947,
+        "support": 20
+      },
+      "POSSIBLE_CUSTOMER": {
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1": 0.947,
+        "support": 20
+      },
+      "SELLER_ADVERTISEMENT": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "TUTORIAL_REQUEST": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "UNCERTAIN": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      },
+      "UNPAID_RECRUITMENT": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20
+      }
+    },
+    "accuracy": 0.977,
+    "budgets": {
+      "correct": 30,
+      "total": 30
+    },
+    "latency_ms": {
+      "median": 0.659,
+      "p95": 1.256
+    }
+  },
+  "deduplication": {
+    "correct": 6,
+    "total": 7,
+    "cases": {
+      "same ID": {
+        "expected": true,
+        "detected": true
+      },
+      "exact repost": {
+        "expected": true,
+        "detected": true
+      },
+      "explicit crosspost": {
+        "expected": true,
+        "detected": true
+      },
+      "near match": {
+        "expected": true,
+        "detected": true
+      },
+      "different budget": {
+        "expected": false,
+        "detected": false
+      },
+      "different project": {
+        "expected": false,
+        "detected": false
+      },
+      "loose paraphrase": {
+        "expected": true,
+        "detected": false
+      }
+    }
+  },
+  "worker": {
+    "seconds": 24.0,
+    "peak_sampled_rss_mib": 49.58,
+    "cpu_percent_one_core": 5.99,
+    "database_bytes": 159744,
+    "simulated_discord_requests": 1
+  }
+}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block main %}
+<header class="page-head"><div><h1>Analytics</h1><p>Discovery trends use UTC. Breakdown figures reflect retained source records.</p></div></header>
+<div class="split">
+  <section class="panel box">
+    <h2>Daily discovery</h2>
+    {% if metrics.daily %}<div class="table-wrap"><table><thead><tr><th>Date</th><th>Scanned</th><th>Qualified</th></tr></thead><tbody>
+    {% for row in metrics.daily | reverse %}<tr><td>{{ row.day }}</td><td>{{ row.posts }}</td><td>{{ row.leads }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="empty">No scans recorded.</p>{% endif %}
+  </section>
+  <div class="stack">
+    <section class="panel box"><h2>Lead conversion</h2>
+      {% if metrics.conversion is not none %}<p><strong class="metric">{{ '%.1f' | format(metrics.conversion * 100) }}%</strong> won across {{ metrics.closed }} closed leads.</p>
+      {% else %}<p class="empty">Conversion will appear after a lead is marked won or lost.</p>{% endif %}
+      <h3>Discovery latency by day</h3>
+      {% for row in metrics.latency %}<div class="line"><span>{{ row.day }}</span><b>{{ row.seconds | round | int }}s average</b></div>{% else %}<p class="empty">No retained qualified leads.</p>{% endfor %}
+    </section>
+    <section class="panel box"><h2>Explicit budgets</h2>
+      {% if metrics.budgets %}<div class="table-wrap"><table><thead><tr><th>Currency</th><th>Leads</th><th>Observed range</th></tr></thead><tbody>
+      {% for row in metrics.budgets %}<tr><td>{{ row.currency }}</td><td>{{ row.total }}</td><td>{{ '%.2f'| format(row.low) }} – {{ '%.2f'| format(row.high) }}</td></tr>{% endfor %}
+      </tbody></table></div>{% else %}<p class="empty">No explicit amounts in retained qualified leads.</p>{% endif %}
+    </section>
+  </div>
+</div>
+<div class="split">
+  {% for key, title in [('communities','Communities'),('categories','Commission categories'),('payment','Payment status'),('hours','Publication hour (UTC)')] %}
+    <section class="panel box"><h2>{{ title }}</h2>
+    {% for row in metrics.grouped[key] %}<div class="line"><span>{{ row.name or 'Not specified' }}</span><b>{{ row.total }}</b></div>
+    {% else %}<p class="empty">No observations in retained records.</p>{% endfor %}</section>
+  {% endfor %}
+</div>
+{% endblock %}

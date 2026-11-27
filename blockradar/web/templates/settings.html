@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block main %}
+<header class="page-head"><div><h1>Settings</h1><p>Changes apply to future scans. Credentials are configured in the environment.</p></div></header>
+<form method="post" class="stack">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <section class="panel box">
+    <h2>Collection and retention</h2>
+    <div class="filters">
+      {% for key, label, low, high in [('high_interval','High priority (seconds)',1,86400),('medium_interval','Medium priority (seconds)',1,86400),('low_interval','Low priority (seconds)',1,86400),('search_interval','Search interval (seconds)',1,86400),('max_post_age_hours','Maximum post age (hours)',1,168),('retention_hours','Retention (hours)',1,720)] %}
+      <label>{{ label }}<input name="{{ key }}" type="number" value="{{ policy[key] }}" min="{{ low }}" max="{{ high }}" required></label>
+      {% endfor %}
+      <label class="span-two">Discovery keywords<textarea name="discovery_keywords" rows="3">{{ policy.discovery_keywords | join('\n') }}</textarea></label>
+      <label class="span-two">Negative keywords<textarea name="negative_keywords" rows="3">{{ policy.negative_keywords | join('\n') }}</textarea></label>
+      <label class="span-two">Search queries<textarea name="search_queries" rows="5">{{ policy.search_queries | join('\n') }}</textarea></label>
+    </div>
+  </section>
+  <section class="panel box">
+    <h2>Scoring and alerts</h2>
+    <div class="filters">
+      {% for key, label in [('potential_threshold','Potential threshold'),('alert_threshold','Strong threshold'),('hot_threshold','Hot threshold')] %}
+      <label>{{ label }}<input name="{{ key }}" type="number" value="{{ policy[key] }}" min="0" max="100" required></label>
+      {% endfor %}
+      <label>Alert cooldown (seconds)<input name="cooldown_seconds" type="number" value="{{ policy.cooldown_seconds }}" min="0" max="3600" required></label>
+      {% for key, value in policy.weights.model_dump().items() %}<label>{{ key | capitalize }} weight<input name="weight_{{ key }}" type="number" value="{{ value }}" min="0" max="100" required></label>{% endfor %}
+      <label class="check"><input type="checkbox" name="digest_enabled" {% if policy.digest_enabled %}checked{% endif %}>Daily digest</label>
+      <label class="check"><input type="checkbox" name="health_notifications" {% if policy.health_notifications %}checked{% endif %}>Provider health alerts</label>
+    </div>
+    <div class="filter-actions"><button class="primary">Save settings</button></div>
+  </section>
+</form>
+<section class="panel box settings-extra"><h2>Discord webhook</h2>
+  <div class="line"><span>Delivery configuration</span><span class="pill">{{ 'Enabled' if webhook_enabled else 'Disabled' }}</span></div>
+  <form method="post" class="filter-actions"><input type="hidden" name="csrf" value="{{ csrf }}"><button name="action" value="test" {% if not webhook_enabled %}disabled{% endif %}>Queue webhook test</button></form>
+</section>
+{% endblock %}

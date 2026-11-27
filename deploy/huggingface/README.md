@@ -1,0 +1,11 @@
+# Hugging Face Docker Spaces
+
+The repository root has the Space metadata and a Dockerfile accepting port 7860. It runs as UID 1000. Upload the project to a Docker Space only if the project fits the applicable hosting terms. Configure a private Space where available, and use the direct HTTPS app URL for administration since the dashboard prevents framing. [Docker Spaces](https://huggingface.co/docs/hub/spaces-sdks-docker) · [Space configuration](https://huggingface.co/docs/hub/spaces-config-reference)
+
+1. Create a Docker Space in your own namespace. Upload the application files, Dockerfile, root README, and `requirements.lock`. Keep `.env`, database files, backups, and generated credentials out of source control and any upload.
+2. Create Space secrets `APP_SECRET_KEY` and `ADMIN_PASSWORD_HASH` using `python -m blockradar credentials --generate`. Use the Space secret manager for any specially authorized API and webhook credentials.
+3. Set Space variables `APP_ENV=production`, `SECURE_COOKIES=true`, `APP_HOST=0.0.0.0`, and `APP_PORT=7860`. For read-only monitoring views, set `MONITOR_ENABLED=false`; lead review still requires a writable SQLite file for status changes. The default writable database path is `/app/data/blockradar.db`. A fresh dashboard-only database starts empty.
+4. Use `DATABASE_PATH=/data/blockradar.db` only when the configured persistent mount supports POSIX file locking and SQLite WAL. Object storage mounts need an explicit SQLite compatibility guarantee. If only ephemeral local disk is available, any restart can erase that disk. Keep the canonical SQLite database on a persistent host or restore approved snapshots into local disk as appropriate.
+5. Check `/health`, then `/ready`, sign in, and verify the active mode. The Space’s logs and health checks should show a functioning worker only when you enabled it and a provider is working.
+
+Sleeping Spaces pause the worker, notifications, and deletion synchronization. For continuous collection, run the service on an always-on host that meets the provider’s retention and deletion requirements. A separate dashboard can use an approved snapshot or the operator can access the always-on dashboard over its secured connection. [Space hardware and sleep behavior](https://huggingface.co/docs/hub/spaces-overview)

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Lead detail{% endblock %}
+{% block main %}
+<div class="back"><a href="/leads">← All leads</a></div>
+<header class="page-head"><div><p>r/{{ lead.community }} · {{ lead.published | date }}</p><h1>{{ lead.title }}</h1></div>{% if not mock %}<a class="button primary" href="{{ lead.url }}" target="_blank" rel="noopener noreferrer">Open original ↗</a>{% endif %}</header>
+<div class="split">
+  <section class="panel box">
+    <h2>Commission details</h2>
+    <dl class="key-values">
+      <div><dt>Score</dt><dd>{{ lead.score }}/100</dd></div>
+      <div><dt>Commercial intent</dt><dd>{{ lead.intent | replace('_',' ') | capitalize }}</dd></div>
+      <div><dt>Budget</dt><dd>{{ lead.details | budget }}</dd></div>
+      <div><dt>Post ID</dt><dd>{{ lead.external_id }}</dd></div>
+      <div><dt>Provider</dt><dd>{{ lead.discovered_by | title }}</dd></div>
+      <div><dt>Discovered</dt><dd>{{ lead.discovered | date }}</dd></div>
+      <div><dt>Post age</dt><dd>{{ lead.published | age }}</dd></div>
+      {% for key, label in [('category','Build category'),('payment','Payment'),('dimensions','Dimensions'),('theme','Theme'),('biome','Biome'),('quantity','Quantity'),('edition','Edition'),('version','Version'),('deadline','Deadline'),('urgency','Urgency'),('deliverable','Deliverable')] %}
+        <div><dt>{{ label }}</dt><dd>{{ lead.details[key] or 'Not specified' }}{% if key in lead.details.inferred %} <small>Inferred</small>{% endif %}</dd></div>
+      {% endfor %}
+    </dl>
+    {% if lead.details.requirements %}<h3>Requirements</h3><p class="source-text">{{ lead.details.requirements }}</p>{% endif %}
+    <h3>Source excerpt</h3><p class="source-text">{{ lead.excerpt or 'No excerpt available.' }}</p>
+  </section>
+  <div class="stack">
+    <section class="panel box"><h2>Review</h2><p class="subdued">{{ lead.explanation }}</p>
+      {% if lead.details.score_points %}<dl class="key-values">{% for key, value in lead.details.score_points.items() %}<div><dt>{{ key }}</dt><dd>{{ value | round(1) }}</dd></div>{% endfor %}</dl>{% endif %}
+      {% if lead.details.score_capped %}<p class="subdued">The intent category limits the final score.</p>{% endif %}
+      <form method="post" class="stack"><input type="hidden" name="csrf" value="{{ csrf }}"><label>Lead status<select name="status">{% for status in statuses %}<option {% if status == lead.status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></label><button class="primary">Save status</button></form>
+    </section>
+    {% if lead.crossposts %}<section class="panel box"><h2>Grouped posts</h2>{% for item in lead.crossposts %}<div class="line">{% if mock %}r/{{ item.community }} · {{ item.external_id }}{% else %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">r/{{ item.community }} ↗</a>{% endif %}</div>{% endfor %}</section>{% endif %}
+    {% if lead.history %}<section class="panel box"><h2>Status history</h2>{% for row in lead.history %}<div class="line"><div>{{ row.previous }} → {{ row.status }}<small>{{ row.changed | date }}</small></div></div>{% endfor %}</section>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Communities{% endblock %}
+{% macro editor(item, is_new=false) %}
+<form method="post" class="filters community-form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if is_new %}<label>Community name<input name="name" placeholder="mcstaff" required pattern="[A-Za-z0-9_]{2,21}"></label>{% else %}<input type="hidden" name="name" value="{{ item.name }}">{% endif %}
+  <label>Priority<select name="priority">{% for name in ['high','medium','low'] %}<option {% if item.priority == name or (is_new and name == 'medium') %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+  <label>Polling override (seconds)<input name="interval_seconds" type="number" min="1" max="86400" value="{{ item.interval_seconds or '' }}" placeholder="Priority default"></label>
+  <label>Minimum alert score<input name="minimum_score" type="number" min="0" max="100" value="{{ item.minimum_score if item.minimum_score is defined and item.minimum_score is not none else '' }}" placeholder="Global threshold"></label>
+  <label class="span-two">Discovery keywords, one per line<textarea name="keywords" rows="2">{{ item.keywords | join('\n') }}</textarea></label>
+  <div class="stack span-two"><label class="check"><input type="checkbox" name="enabled" {% if item.enabled or is_new %}checked{% endif %}>Monitoring enabled</label>
+  <label class="check"><input type="checkbox" name="live_approved" {% if item.live_approved %}checked{% endif %}>Live access approved and community rules reviewed</label></div>
+  <div class="filter-actions"><button name="action" value="save" class="primary">{% if is_new %}Add community{% else %}Save{% endif %}</button>{% if not is_new %}<button name="action" value="remove" class="quiet">Remove</button>{% endif %}</div>
+</form>
+{% endmacro %}
+{% block main %}
+<header class="page-head"><div><h1>Communities</h1><p>Set the live allowlist and tune polling per community.</p></div></header>
+<div class="stack">
+  <details class="panel box"><summary>Add a community</summary>{{ editor({}, true) }}</details>
+  {% for item in rows %}
+  {% set scan = schedules.get('reddit:r/' ~ (item.name | lower), {}) %}
+  <details class="panel box">
+    <summary class="community-summary"><b>r/{{ item.name }}</b><span class="pill">{{ item.priority }} priority</span><span class="pill {% if item.enabled and item.live_approved %}good{% endif %}">{% if not item.enabled %}Disabled{% elif item.live_approved %}Approved for live{% else %}Review required{% endif %}</span></summary>
+    <div class="line subdued"><span>{{ stats.get(item.name | lower, 0) }} retained posts or grouped leads</span><span>Last complete scan · {{ scan.get('success') | date }}</span></div>
+    <div class="community-links"><a href="https://www.reddit.com/r/{{ item.name }}/about/rules/" target="_blank" rel="noopener noreferrer">Review community rules ↗</a></div>
+    {{ editor(item) }}
+  </details>
+  {% else %}<p class="empty">No communities configured.</p>{% endfor %}
+</div>
+{% endblock %}

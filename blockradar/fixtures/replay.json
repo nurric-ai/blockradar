@@ -1,0 +1,27 @@
+{
+  "events": [
+    {
+      "pages": [
+        {"posts": [
+          {"id": "initial", "community": "MCbuildersforhire", "title": "Need a Minecraft builder for a medieval spawn", "text": "I will pay USD 80-120 for a 150x150 Java spawn with a castle, market stalls, and NPC areas.", "age_seconds": 3600},
+          {"id": "unpaid", "community": "mcstaff", "title": "Looking for builders for my Minecraft server", "text": "Unfortunately we cannot pay. Volunteers wanted."}
+        ]},
+        {"posts": [
+          {"id": "seller", "community": "MCbuildersforhire", "title": "Minecraft builder looking for commissions", "text": "I take paid commissions for custom Minecraft lobbies. My rates start at $50."}
+        ]}
+      ]
+    },
+    {"posts": [
+      {"id": "fresh", "community": "MinecraftServer", "title": "Hiring a Minecraft builder for a custom BedWars map", "text": "Our budget is EUR 120-180, negotiable. Need a 200x200 fantasy map with eight islands and a central arena. Java 1.21.4, .schem delivery, by December 18, 2026."},
+      {"id": "stale", "community": "mcstaff", "title": "Paid Minecraft builder needed for a castle", "text": "I will pay $100. Need a 64x64 stone castle.", "age_seconds": 172800}
+    ]},
+    {"posts": [
+      {"id": "fresh", "community": "MinecraftServer", "title": "Hiring a Minecraft builder for a custom BedWars map", "text": "Our budget is EUR 120-180, negotiable. Need a 200x200 fantasy map with eight islands and a central arena. Java 1.21.4, .schem delivery, by December 18, 2026."},
+      {"id": "crosspost", "parent_id": "fresh", "community": "mcstaff", "title": "Hiring a Minecraft builder for a custom BedWars map", "text": "Our budget is EUR 120-180, negotiable. Need a 200x200 fantasy map with eight islands and a central arena. Java 1.21.4, .schem delivery, by December 18, 2026."}
+    ]},
+    {"error": "upstream_unavailable"},
+    {"error": "rate_limited", "retry_after": 2},
+    {"posts": [{"id": "broken", "community": "mcstaff"}]},
+    {"deleted": ["initial"]}
+  ]
+}
